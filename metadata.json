@@ -1,0 +1,7 @@
+{
+  "name": "RenalCare Pro: CKD Management System",
+  "description": "A comprehensive healthcare platform for early detection, monitoring, and management of Chronic Kidney Disease. Features include rule-based clinical staging, clinical parameter tracking with visualizations, AI-powered health summaries, appointment scheduling, and educational modules.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
