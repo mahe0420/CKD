@@ -18,37 +18,32 @@ const PORT = 3000;
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 
-// MongoDB Connection
+// =====================
+// DATABASE CONNECTION
+// =====================
 const startDatabase = async () => {
   let MONGODB_URI = process.env.MONGODB_URI;
 
   if (!MONGODB_URI) {
-    console.log('No MONGODB_URI found. Starting an in-memory MongoDB server for this session...');
-    try {
-      const mongod = await MongoMemoryServer.create();
-      MONGODB_URI = mongod.getUri();
-      console.log('In-memory MongoDB server started at:', MONGODB_URI);
-    } catch (err) {
-      console.error('Failed to start in-memory MongoDB server:', err);
-      // Fallback to local default if memory server fails
-      MONGODB_URI = 'mongodb://localhost:27017/renalcare';
-    }
+    console.log('No MONGODB_URI found. Starting in-memory MongoDB...');
+    const mongod = await MongoMemoryServer.create();
+    MONGODB_URI = mongod.getUri();
   }
 
   try {
-    await mongoose.connect(MONGODB_URI);
-    console.log('Successfully connected to MongoDB');
+    await mongoose.connect(MONGODB_URI!);
+    console.log('MongoDB connected successfully');
   } catch (err) {
     console.error('MongoDB connection error:', err);
-    console.log('Please ensure MONGODB_URI is correctly set in your environment variables.');
   }
 };
 
 startDatabase();
 
-// Schemas
+// =====================
+// SCHEMAS
+// =====================
 const ClinicalRecordSchema = new mongoose.Schema({
-  id: String,
   date: String,
   creatinine: Number,
   urea: Number,
@@ -63,7 +58,6 @@ const ClinicalRecordSchema = new mongoose.Schema({
 });
 
 const SymptomSchema = new mongoose.Schema({
-  id: String,
   date: String,
   description: String,
   severity: String,
@@ -74,7 +68,6 @@ const SymptomSchema = new mongoose.Schema({
 });
 
 const MedicationSchema = new mongoose.Schema({
-  id: String,
   medicineName: String,
   dosage: String,
   scheduledTimings: [String],
@@ -89,10 +82,10 @@ const FluidLogSchema = new mongoose.Schema({
   amountMl: Number,
 });
 
+// 🔥 FIXED USER SCHEMA
 const UserSchema = new mongoose.Schema({
-  id: { type: String, unique: true },
   name: String,
-  email: { type: String, unique: true },
+  email: { type: String, unique: true, required: true },
   password: { type: String, required: true },
   role: { type: String, enum: ['PATIENT', 'DOCTOR'], default: 'PATIENT' },
   age: Number,
@@ -106,7 +99,6 @@ const UserSchema = new mongoose.Schema({
 });
 
 const AppointmentSchema = new mongoose.Schema({
-  id: String,
   doctorId: String,
   doctorName: String,
   patientId: String,
@@ -120,113 +112,91 @@ const AppointmentSchema = new mongoose.Schema({
 const User = mongoose.model('User', UserSchema);
 const Appointment = mongoose.model('Appointment', AppointmentSchema);
 
-// API Routes
+// =====================
+// AUTH ROUTES
+// =====================
 app.post('/api/auth/register', async (req, res) => {
   try {
     const { email } = req.body;
+
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res.status(400).json({ message: 'User already exists' });
+      return res.status(400).json({ message: 'Email already registered' });
     }
+
     const newUser = new User(req.body);
     await newUser.save();
-    res.status(201).json(newUser);
-  } catch (error) {
-    res.status(500).json({ message: 'Error registering user', error });
+
+    res.status(201).json({ message: 'User registered successfully', user: newUser });
+  } catch (error: any) {
+    console.error("REGISTER ERROR:", error);
+
+    if (error.code === 11000) {
+      return res.status(400).json({ message: 'Duplicate email detected' });
+    }
+
+    res.status(500).json({ message: error.message });
   }
 });
 
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+
     const user = await User.findOne({ email, password });
+
     if (!user) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
+
     res.json(user);
-  } catch (error) {
-    res.status(500).json({ message: 'Error logging in', error });
+  } catch (error: any) {
+    console.error("LOGIN ERROR:", error);
+    res.status(500).json({ message: error.message });
   }
 });
 
+// =====================
+// OTHER ROUTES
+// =====================
 app.get('/api/users', async (req, res) => {
-  try {
-    const users = await User.find();
-    res.json(users);
-  } catch (error) {
-    res.status(500).json({ message: 'Error fetching users', error });
-  }
-});
-
-app.get('/api/users/:id', async (req, res) => {
-  try {
-    const user = await User.findOne({ id: req.params.id });
-    if (!user) return res.status(404).json({ message: 'User not found' });
-    res.json(user);
-  } catch (error) {
-    res.status(500).json({ message: 'Error fetching user', error });
-  }
-});
-
-app.put('/api/users/:id', async (req, res) => {
-  try {
-    const user = await User.findOneAndUpdate({ id: req.params.id }, req.body, { new: true });
-    if (!user) return res.status(404).json({ message: 'User not found' });
-    res.json(user);
-  } catch (error) {
-    res.status(500).json({ message: 'Error updating user', error });
-  }
+  const users = await User.find();
+  res.json(users);
 });
 
 app.get('/api/appointments', async (req, res) => {
-  try {
-    const appointments = await Appointment.find();
-    res.json(appointments);
-  } catch (error) {
-    res.status(500).json({ message: 'Error fetching appointments', error });
-  }
+  const appointments = await Appointment.find();
+  res.json(appointments);
 });
 
 app.post('/api/appointments', async (req, res) => {
-  try {
-    const newAppointment = new Appointment(req.body);
-    await newAppointment.save();
-    res.status(201).json(newAppointment);
-  } catch (error) {
-    res.status(500).json({ message: 'Error creating appointment', error });
-  }
+  const appointment = new Appointment(req.body);
+  await appointment.save();
+  res.status(201).json(appointment);
 });
 
-app.put('/api/appointments/:id', async (req, res) => {
-  try {
-    const appointment = await Appointment.findOneAndUpdate({ id: req.params.id }, req.body, { new: true });
-    if (!appointment) return res.status(404).json({ message: 'Appointment not found' });
-    res.json(appointment);
-  } catch (error) {
-    res.status(500).json({ message: 'Error updating appointment', error });
-  }
-});
-
-// Vite middleware for development
+// =====================
+// VITE DEV MIDDLEWARE
+// =====================
 if (process.env.NODE_ENV !== 'production') {
   const vite = await createViteServer({
     server: { middlewareMode: true },
     appType: 'spa',
   });
+
   app.use(vite.middlewares);
 } else {
   app.use(express.static(path.join(__dirname, 'dist')));
 
-  // SPA fallback (NO path pattern — avoids path-to-regexp completely)
   app.use((req, res, next) => {
-    if (req.path.startsWith('/api')) {
-      return next();
-    }
-
+    if (req.path.startsWith('/api')) return next();
     res.sendFile(path.join(__dirname, 'dist', 'index.html'));
   });
 }
 
+// =====================
+// START SERVER
+// =====================
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
