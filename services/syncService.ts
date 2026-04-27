@@ -2,12 +2,29 @@ import { UserProfile, Appointment } from "../types";
 
 const API_BASE = "/api";
 
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('renalcare_jwt_token');
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': token ? `Bearer ${token}` : ''
+  };
+};
+
 /**
  * Fetches the global list of all users from MongoDB.
  */
 export const fetchGlobalUsers = async (): Promise<UserProfile[]> => {
   try {
-    const response = await fetch(`${API_BASE}/users`);
+    const headers = getAuthHeaders();
+    if (!headers.Authorization) return []; // Don't fetch if no token
+    
+    const response = await fetch(`${API_BASE}/users`, {
+      headers
+    });
+    if (response.status === 401 || response.status === 403) {
+      console.warn("Session expired or unauthorized. Please log in again.");
+      return [];
+    }
     if (!response.ok) throw new Error("Failed to fetch users");
     return await response.json();
   } catch (error) {
@@ -23,7 +40,7 @@ export const syncUserToCloud = async (updatedUser: UserProfile): Promise<void> =
   try {
     const response = await fetch(`${API_BASE}/users/${updatedUser.id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify(updatedUser)
     });
     if (!response.ok) throw new Error("Failed to sync user");
@@ -35,24 +52,25 @@ export const syncUserToCloud = async (updatedUser: UserProfile): Promise<void> =
 /**
  * Registers a new user in MongoDB.
  */
-export const registerUser = async (userData: UserProfile): Promise<boolean> => {
+export const registerUser = async (userData: UserProfile): Promise<{ user: UserProfile, token: string } | null> => {
   try {
     const response = await fetch(`${API_BASE}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(userData)
     });
-    return response.ok;
+    if (!response.ok) return null;
+    return await response.json();
   } catch (error) {
     console.error("Register Error:", error);
-    return false;
+    return null;
   }
 };
 
 /**
  * Logins a user from MongoDB.
  */
-export const loginUser = async (email: string, password: string): Promise<UserProfile | null> => {
+export const loginUser = async (email: string, password: string): Promise<{ user: UserProfile, token: string } | null> => {
   try {
     const response = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
@@ -72,7 +90,16 @@ export const loginUser = async (email: string, password: string): Promise<UserPr
  */
 export const fetchAppointments = async (): Promise<Appointment[]> => {
   try {
-    const response = await fetch(`${API_BASE}/appointments`);
+    const headers = getAuthHeaders();
+    if (!headers.Authorization) return []; // Don't fetch if no token
+
+    const response = await fetch(`${API_BASE}/appointments`, {
+      headers
+    });
+    if (response.status === 401 || response.status === 403) {
+      console.warn("Session expired or unauthorized. Please log in again.");
+      return [];
+    }
     if (!response.ok) throw new Error("Failed to fetch appointments");
     return await response.json();
   } catch (error) {
@@ -88,7 +115,7 @@ export const createAppointment = async (appointment: Appointment): Promise<boole
   try {
     const response = await fetch(`${API_BASE}/appointments`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify(appointment)
     });
     return response.ok;
@@ -105,7 +132,7 @@ export const updateAppointment = async (appointment: Appointment): Promise<boole
   try {
     const response = await fetch(`${API_BASE}/appointments/${appointment.id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify(appointment)
     });
     return response.ok;

@@ -54,7 +54,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onRegister }) => {
       {/* Left Side: Branding and Hero */}
       <div className="hidden lg:flex lg:w-1/2 bg-teal-600 p-12 flex-col justify-between text-white relative">
         <div className="relative z-10">
-          <h1 className="text-4xl font-black tracking-tight mb-4">RenalCare Pro</h1>
+          <h1 className="text-4xl font-black tracking-tight mb-4">CKD Care </h1>
           <div className="w-12 h-1 bg-white/30 rounded-full mb-8"></div>
           <h2 className="text-6xl font-extrabold leading-tight mb-8">
             The next generation of <br />
@@ -65,16 +65,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onRegister }) => {
           </p>
         </div>
         
-        <div className="grid grid-cols-2 gap-8 relative z-10">
-          <div className="bg-white/10 p-6 rounded-2xl backdrop-blur-md">
-            <p className="text-2xl font-bold">Cloud Identity</p>
-            <p className="text-sm text-teal-100/60">Log in from any device. Your clinical history follows you automatically.</p>
-          </div>
-          <div className="bg-white/10 p-6 rounded-2xl backdrop-blur-md">
-            <p className="text-2xl font-bold">Encrypted</p>
-            <p className="text-sm text-teal-100/60">Secure persistent storage for your renal health biomarkers.</p>
-          </div>
-        </div>
+       
 
         <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-teal-500 rounded-full opacity-50 blur-3xl"></div>
         <div className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-teal-400 rounded-full opacity-30 blur-2xl"></div>
@@ -129,7 +120,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onRegister }) => {
                   type="text"
                   name="name"
                   required
-                  placeholder="e.g. John Doe"
+                  placeholder=""
                   value={formData.name}
                   onChange={handleInputChange}
                   className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none text-sm font-medium"
@@ -143,7 +134,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onRegister }) => {
                 type="email"
                 name="email"
                 required
-                placeholder="your@email.com"
+                placeholder="email"
                 value={formData.email}
                 onChange={handleInputChange}
                 className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none text-sm font-medium"
@@ -156,7 +147,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onRegister }) => {
                 type="password"
                 name="password"
                 required
-                placeholder="••••••••"
+                placeholder=""
                 value={formData.password}
                 onChange={handleInputChange}
                 className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none text-sm font-medium"

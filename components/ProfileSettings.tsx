@@ -130,48 +130,11 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({ user, onUpdate }) => 
             type="submit"
             className="w-full py-5 bg-teal-600 text-white font-black text-xs uppercase tracking-widest rounded-2xl hover:bg-teal-700 transition-all shadow-xl shadow-teal-600/20 active:scale-[0.98]"
           >
-            Update & Sync Clinical Profile
+            Update Profile
           </button>
         </form>
       </div>
 
-      {/* Cloud Persistence Notice */}
-      <div className="bg-slate-900 text-white p-8 rounded-[2.5rem] shadow-2xl relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center space-x-6">
-            <div className="w-16 h-16 bg-teal-500 rounded-3xl flex items-center justify-center text-slate-900 text-3xl shadow-lg shadow-teal-500/20">☁️</div>
-            <div>
-              <h4 className="font-black text-lg mb-1">Global Cloud Sync Enabled</h4>
-              <p className="text-slate-400 text-xs font-medium leading-relaxed max-w-sm">
-                Your clinical history is automatically backed up to our shared registry. You can log in on any device with your email and password to continue your care.
-              </p>
-            </div>
-          </div>
-          <div className="px-6 py-3 bg-white/5 border border-white/10 rounded-2xl text-[10px] font-black uppercase tracking-widest text-teal-400">
-            System ID: {user.id}
-          </div>
-        </div>
-        <div className="absolute top-[-20%] right-[-20%] w-64 h-64 bg-teal-500/10 rounded-full blur-[100px]"></div>
-      </div>
-
-      {/* Danger Zone */}
-      <div className="bg-rose-50 border border-rose-100 p-8 rounded-[2.5rem] flex flex-col md:flex-row items-center justify-between gap-6">
-        <div>
-          <h4 className="text-rose-900 font-black text-lg mb-1">Local Device Reset</h4>
-          <p className="text-rose-700/60 text-xs font-medium">This clears local cache only. Your cloud data remains safe and accessible via login.</p>
-        </div>
-        <button 
-          onClick={() => {
-            if (confirm("Clear local cache and log out? Your cloud data will NOT be deleted.")) {
-              localStorage.clear();
-              window.location.reload();
-            }
-          }}
-          className="px-8 py-4 bg-rose-600 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-rose-700 transition-all shadow-xl shadow-rose-600/20"
-        >
-          Logout & Purge Cache
-        </button>
-      </div>
     </div>
   );
 };

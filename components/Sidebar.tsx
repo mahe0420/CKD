@@ -33,7 +33,7 @@ const Sidebar: React.FC<SidebarProps> = ({ user, currentPage, setCurrentPage, on
       <div className="p-6">
         <div className="flex items-center space-x-2 mb-1">
           <div className="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center text-xl">🧬</div>
-          <h1 className="text-xl font-black text-white tracking-tight">RenalCare Pro</h1>
+          <h1 className="text-xl font-black text-white tracking-tight">CKD Care</h1>
         </div>
         <p className="text-[10px] text-slate-400 uppercase tracking-[0.2em] font-black opacity-60">
           {isDoctor ? 'Clinical Administrator' : 'Patient Monitoring'}

@@ -33,7 +33,13 @@ const App: React.FC = () => {
       const sessionUser = localStorage.getItem('renalcare_current_user');
       if (sessionUser) setCurrentUser(JSON.parse(sessionUser));
 
-      // 2. Refresh from cloud in background
+      // 2. Refresh from cloud in background if logged in
+      const token = localStorage.getItem('renalcare_jwt_token');
+      if (!token) {
+        setIsCloudSyncing(false);
+        return;
+      }
+
       setIsCloudSyncing(true);
       try {
         const [cloudUsers, cloudAppointments] = await Promise.all([
@@ -72,11 +78,13 @@ const App: React.FC = () => {
   const handleLogin = async (email: string, password: string): Promise<{ success: boolean; message: string }> => {
     setIsCloudSyncing(true);
     try {
-      const user = await loginUser(email, password);
+      const response = await loginUser(email, password);
       
-      if (user) {
+      if (response) {
+        const { user, token } = response;
         setCurrentUser(user);
         localStorage.setItem('renalcare_current_user', JSON.stringify(user));
+        localStorage.setItem('renalcare_jwt_token', token);
         
         // Refresh all users for doctor view
         const latestUsers = await fetchGlobalUsers();
@@ -113,11 +121,13 @@ const App: React.FC = () => {
         fluidLogs: []
       };
 
-      const success = await registerUser(newUser);
+      const response = await registerUser(newUser);
       
-      if (success) {
-        setCurrentUser(newUser);
-        localStorage.setItem('renalcare_current_user', JSON.stringify(newUser));
+      if (response) {
+        const { user, token } = response;
+        setCurrentUser(user);
+        localStorage.setItem('renalcare_current_user', JSON.stringify(user));
+        localStorage.setItem('renalcare_jwt_token', token);
         
         const latestUsers = await fetchGlobalUsers();
         setAllUsers(latestUsers);
@@ -137,6 +147,7 @@ const App: React.FC = () => {
   const handleLogout = () => {
     setCurrentUser(null);
     localStorage.removeItem('renalcare_current_user');
+    localStorage.removeItem('renalcare_jwt_token');
     setCurrentPage('dashboard');
   };
 

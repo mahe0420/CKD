@@ -3,10 +3,10 @@ import React, { useState } from 'react';
 import { UserProfile, UserRole, Doctor, Appointment } from '../types';
 
 const MOCK_DOCTORS: Doctor[] = [
-  { id: 'd1', name: 'Dr. Sarah Wilson', specialty: 'Nephrologist', hospital: 'City General' },
-  { id: 'd2', name: 'Dr. Michael Chen', specialty: 'Renal Specialist', hospital: 'Mercy Health' },
-  { id: 'd3', name: 'Dr. Elena Rodriguez', specialty: 'Dietician (Renal Focus)', hospital: 'Wellness Center' },
-    { id: 'd3', name: 'Dr. Elena Rodriguez', specialty: 'Dietician (Renal Focus)', hospital: 'Wellness Center' },
+  { id: 'd1', name: ' Dr.Sridhar Reddy', specialty: 'Nephrologist', hospital: 'Aster Ramesh Ongole  ' },
+  { id: 'd2', name: 'Dr.T.Venakata Ramana ', specialty: 'Nephrologist ', hospital: 'Kims Hospital' },
+  { id: 'd3', name: 'Dr.Angirekula Sreehari  ', specialty: 'Nephrologist ', hospital: 'Aneesh Kideny Center' },
+    { id: 'd3', name: 'Dr.K.Vara Prasad', specialty: 'Nephrologist', hospital: 'Sangamitra Ongole' },
 
 ];
 
